@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0f1a">
+<title>CampusRide — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --navy: #0b0f1a; --navy-2: #131929; --navy-3: #1e2840;
+  --yellow: #f5d547; --white: #fff;
+  --muted: #8891b0; --muted-2: #4a5272;
+  --green: #22c55e; --red: #ef4444;
+  --border: rgba(255,255,255,0.07);
+  --border-2: rgba(255,255,255,0.13);
+  --glass: rgba(255,255,255,0.04);
+  --glass-2: rgba(255,255,255,0.08);
+  --r: 12px; --rs: 8px;
+}
+html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: #060810; color: var(--white); -webkit-font-smoothing: antialiased; }
+
+/* ── SETUP OVERLAY ── */
+#setup-overlay {
+  position: fixed; inset: 0; background: rgba(6,8,16,0.96);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 9000; padding: 24px;
+  backdrop-filter: blur(8px);
+}
+#setup-overlay.hidden { display: none; }
+.setup-box {
+  background: var(--navy-2); border: 1px solid var(--border-2);
+  border-radius: var(--r); padding: 36px; max-width: 440px; width: 100%;
+  animation: popUp 0.4s cubic-bezier(0.16,1,0.3,1);
+}
+@keyframes popUp { from{transform:scale(0.93);opacity:0} to{transform:scale(1);opacity:1} }
+.setup-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+.setup-dot { width: 44px; height: 44px; background: var(--yellow); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.setup-brand { font-family: 'Space Mono', monospace; font-size: 14px; font-weight: 700; }
+.setup-brand-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.setup-title { font-size: 22px; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.5px; }
+.setup-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; line-height: 1.6; }
+.setup-field { margin-bottom: 16px; }
+.setup-label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+.setup-input { width: 100%; background: var(--navy-3); border: 1px solid var(--border-2); border-radius: var(--rs); padding: 13px 16px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; color: var(--white); outline: none; transition: border-color 0.2s; }
+.setup-input:focus { border-color: var(--yellow); }
+.setup-input::placeholder { color: var(--muted-2); font-weight: 400; }
+.setup-row { display: flex; gap: 12px; }
+.setup-row .setup-field { flex: 1; margin-bottom: 0; }
+.setup-btn { width: 100%; background: var(--yellow); color: var(--navy); border: none; border-radius: var(--rs); padding: 15px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 800; cursor: pointer; margin-top: 20px; transition: opacity 0.15s, transform 0.1s; }
+.setup-btn:active { transform: scale(0.98); }
+.setup-note { font-size: 11px; color: var(--muted-2); margin-top: 14px; line-height: 1.7; text-align: center; }
+.setup-note a { color: var(--yellow); text-decoration: none; }
+.setup-steps { background: var(--navy-3); border-radius: var(--rs); padding: 14px 16px; margin-bottom: 20px; }
+.setup-steps-title { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px; }
+.setup-step { display: flex; gap: 10px; font-size: 12px; color: var(--muted); margin-bottom: 7px; line-height: 1.5; }
+.setup-step:last-child { margin-bottom: 0; }
+.step-num { width: 18px; height: 18px; background: var(--yellow); color: var(--navy); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; flex-shrink: 0; margin-top: 1px; }
+
+/* ── MAIN LAYOUT ── */
+.wrap { max-width: 1100px; margin: 0 auto; padding: 28px 24px 80px; }
+
+/* ── HEADER ── */
+.admin-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; padding-bottom: 20px; border-bottom: 1px solid var(--border-2); }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-dot { width: 36px; height: 36px; background: var(--yellow); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.brand-name { font-family: 'Space Mono', monospace; font-size: 14px; font-weight: 700; }
+.brand-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.header-right { display: flex; align-items: center; gap: 12px; }
+.nhost-status { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+.nhost-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted-2); }
+.nhost-dot.connected { background: var(--green); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.config-btn { background: var(--glass); border: 1px solid var(--border-2); border-radius: 8px; padding: 7px 14px; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.15s; }
+.config-btn:hover { color: var(--white); border-color: var(--border-2); }
+
+/* ── STATS ── */
+.stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 28px; }
+.stat { background: var(--navy-2); border: 1px solid var(--border-2); border-radius: var(--r); padding: 18px 20px; }
+.stat-lbl { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 8px; }
+.stat-val { font-family: 'Space Mono', monospace; font-size: 28px; font-weight: 700; line-height: 1; }
+.stat-val.y { color: var(--yellow); } .stat-val.g { color: var(--green); }
+
+/* ── GRID ── */
+.grid { display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
+@media(max-width:800px) { .grid { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr 1fr; } }
+
+/* ── PANELS ── */
+.panel { background: var(--navy-2); border: 1px solid var(--border-2); border-radius: var(--r); overflow: hidden; }
+.panel-hdr { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.ph-title { font-size: 13px; font-weight: 700; }
+.ph-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.panel-body { padding: 20px; }
+
+/* ── FORM ── */
+.fl { display: block; font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 8px; }
+.fi { width: 100%; background: var(--navy-3); border: 1px solid var(--border-2); border-radius: var(--rs); padding: 12px 14px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; color: var(--white); outline: none; transition: border-color 0.2s; }
+.fi:focus { border-color: var(--yellow); }
+.fi::placeholder { color: var(--muted-2); font-weight: 400; }
+.fg { margin-bottom: 15px; }
+.frow { display: flex; gap: 10px; }
+.frow .fg { flex: 1; margin-bottom: 0; }
+.gen-btn { width: 100%; background: var(--yellow); color: var(--navy); border: none; border-radius: var(--rs); padding: 14px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 800; cursor: pointer; margin-top: 4px; display: flex; align-items: center; justify-content: center; gap: 8px; transition: opacity 0.15s, transform 0.1s; box-shadow: 0 4px 18px rgba(245,213,71,0.2); }
+.gen-btn:active { transform: scale(0.98); }
+
+/* ── QR PREVIEW ── */
+.qr-prev { background: var(--navy-3); border: 1px solid var(--border-2); border-radius: var(--rs); padding: 18px; text-align: center; margin-top: 18px; display: none; }
+.qr-prev.show { display: block; animation: fadeUp 0.35s ease; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+.qr-prev-lbl { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 14px; }
+.qr-wrap { background: #fff; display: inline-block; padding: 10px; border-radius: 8px; margin-bottom: 12px; }
+.qr-code-txt { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--yellow); margin-bottom: 4px; }
+.qr-drv-txt  { font-size: 14px; font-weight: 700; margin-bottom: 14px; }
+.qr-btns { display: flex; gap: 8px; }
+.qb { flex: 1; background: var(--glass-2); border: 1px solid var(--border-2); border-radius: var(--rs); padding: 10px; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 700; color: var(--white); cursor: pointer; transition: background 0.15s; }
+.qb.green { background: rgba(34,197,94,0.12); border-color: rgba(34,197,94,0.3); color: var(--green); }
+
+/* ── DRIVER ROWS ── */
+.drv-row { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--border); transition: background 0.12s; animation: fadeUp 0.3s ease; }
+.drv-row:last-child { border-bottom: none; }
+.drv-row:hover { background: var(--glass); }
+.drv-av { width: 36px; height: 36px; background: var(--navy-3); border: 1px solid var(--border-2); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.drv-info { flex: 1; min-width: 0; }
+.drv-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drv-code { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--yellow); margin-top: 1px; }
+.drv-meta { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.pill { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 100px; white-space: nowrap; flex-shrink: 0; }
+.pill.on  { background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.25); color: var(--green); }
+.pill.off { background: var(--glass); border: 1px solid var(--border); color: var(--muted-2); }
+.pdot { width: 5px; height: 5px; border-radius: 50%; }
+.pdot.g { background: var(--green); animation: pulse 2s infinite; }
+.pdot.x { background: var(--muted-2); }
+.acts { display: flex; gap: 5px; flex-shrink: 0; }
+.ib { width: 30px; height: 30px; background: var(--glass); border: 1px solid var(--border-2); border-radius: var(--rs); display: flex; align-items: center; justify-content: center; font-size: 13px; cursor: pointer; transition: background 0.15s; }
+.ib:hover { background: var(--glass-2); }
+.ib.del:hover { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.3); }
+
+.empty { text-align: center; padding: 44px 24px; }
+.empty-ico { font-size: 36px; opacity: 0.25; margin-bottom: 10px; }
+.empty-txt { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+/* ── PRINT MODAL ── */
+#print-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 5000; align-items: center; justify-content: center; padding: 24px; }
+#print-modal.open { display: flex; }
+.modal { background: var(--navy-2); border: 1px solid var(--border-2); border-radius: var(--r); padding: 28px; max-width: 380px; width: 100%; animation: popUp 0.3s ease; }
+.m-title { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+.m-sub   { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+.printable { background: #fff; border-radius: 12px; padding: 24px; text-align: center; margin-bottom: 18px; }
+.pr-top  { font-family: 'Space Mono', monospace; font-size: 11px; color: #0b0f1a; font-weight: 700; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+.pr-name { font-size: 17px; font-weight: 800; color: #0b0f1a; margin-top: 10px; }
+.pr-veh  { font-size: 12px; color: #444; margin-top: 3px; }
+.pr-code { font-family: monospace; font-size: 10px; color: #888; margin-top: 2px; }
+.pr-line { border: none; border-top: 1px dashed #ddd; margin: 10px 0; }
+.pr-instr{ font-size: 10px; color: #555; line-height: 1.6; }
+.m-btns { display: flex; gap: 10px; }
+.m-btn { flex: 1; border: none; border-radius: var(--rs); padding: 13px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; }
+.m-btn.y { background: var(--yellow); color: var(--navy); }
+.m-btn.x { background: var(--glass-2); color: var(--muted); border: 1px solid var(--border-2); }
+
+/* ── SPINNER / TOAST ── */
+.spin { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(0,0,0,0.25); border-top-color: var(--navy); border-radius: 50%; animation: rot 0.6s linear infinite; }
+@keyframes rot { to{transform:rotate(360deg)} }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--yellow); color: var(--navy); padding: 12px 24px; border-radius: 100px; font-weight: 700; font-size: 13px; z-index: 9999; transition: transform 0.35s cubic-bezier(0.16,1,0.3,1); white-space: nowrap; pointer-events: none; box-shadow: 0 4px 20px rgba(245,213,71,0.3); }
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.err  { background: var(--red); color: #fff; }
+</style>
+</head>
+<body>
+<div id="toast" class="toast"></div>
+
+<!-- ══ NHOST SETUP OVERLAY ══ -->
+<div id="setup-overlay">
+  <div class="setup-box">
+    <div class="setup-logo">
+      <div class="setup-dot">🚌</div>
+      <div>
+        <div class="setup-brand">CampusRide Admin</div>
+        <div class="setup-brand-sub">Nhost Database Setup</div>
+      </div>
+    </div>
+    <div class="setup-title">Connect Your Database</div>
+    <div class="setup-sub">Enter your Nhost project details. Drivers and QR codes will be stored and synced in real-time across admin and student app.</div>
+
+    <div class="setup-steps">
+      <div class="setup-steps-title">📋 Quick Setup Checklist</div>
+      <div class="setup-step"><div class="step-num">1</div><div>Create free project at <a href="https://app.nhost.io" target="_blank" style="color:var(--yellow)">nhost.io</a> → note your <b style="color:var(--white)">Subdomain</b> & <b style="color:var(--white)">Region</b></div></div>
+      <div class="setup-step"><div class="step-num">2</div><div>In Hasura Console → run the SQL from <code style="color:var(--yellow)">NHOST_SETUP.sql</code> to create the <b style="color:var(--white)">drivers</b> table</div></div>
+      <div class="setup-step"><div class="step-num">3</div><div>Set <b style="color:var(--white)">public role permissions</b> on drivers table: Select + Insert + Update + Delete</div></div>
+      <div class="setup-step"><div class="step-num">4</div><div>Paste your Subdomain & Region below and connect</div></div>
+    </div>
+
+    <div class="setup-field">
+      <label class="setup-label">Nhost Subdomain</label>
+      <input class="setup-input" id="cfg-sub" placeholder="e.g. xyzabcdefghijklmn" autocomplete="off">
+    </div>
+    <div class="setup-row">
+      <div class="setup-field">
+        <label class="setup-label">Region</label>
+        <input class="setup-input" id="cfg-region" value="ap-south-1" placeholder="ap-south-1">
+      </div>
+      <div class="setup-field">
+        <label class="setup-label">Admin Secret (optional)</label>
+        <input class="setup-input" id="cfg-secret" type="password" placeholder="x-hasura-admin-secret">
+      </div>
+    </div>
+    <button class="setup-btn" onclick="connectNhost()">⚡ Connect to Nhost</button>
+    <div class="setup-note">
+      Your subdomain is in Nhost Dashboard → Settings → Subdomain<br>
+      <a href="https://app.nhost.io" target="_blank">Create free Nhost project →</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN ADMIN UI ══ -->
+<div class="wrap">
+
+  <!-- Header -->
+  <div class="admin-header">
+    <div class="brand">
+      <div class="brand-dot">🚌</div>
+      <div>
+        <div class="brand-name">CampusRide Admin</div>
+        <div class="brand-sub">Transit Management</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="nhost-status">
+        <div class="nhost-dot" id="nhost-dot"></div>
+        <span id="nhost-status-txt" style="color:var(--muted)">Not connected</span>
+      </div>
+      <button class="config-btn" onclick="openSetup()">⚙ Config</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat"><div class="stat-lbl">Total Drivers</div><div class="stat-val y" id="st-total">—</div></div>
+    <div class="stat"><div class="stat-lbl">Active QR Codes</div><div class="stat-val g" id="st-active">—</div></div>
+    <div class="stat"><div class="stat-lbl">Deactivated</div><div class="stat-val" id="st-off" style="color:var(--muted)">—</div></div>
+    <div class="stat"><div class="stat-lbl">Last Synced</div><div class="stat-val" id="st-sync" style="font-size:14px;color:var(--muted);padding-top:6px">—</div></div>
+  </div>
+
+  <!-- Grid -->
+  <div class="grid">
+
+    <!-- LEFT: Add Driver -->
+    <div class="panel">
+      <div class="panel-hdr">
+        <div>
+          <div class="ph-title">➕ Register Auto Driver</div>
+          <div class="ph-sub">Generate unique QR, saved to Nhost</div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="fg"><label class="fl">Driver Full Name</label><input class="fi" id="d-name" placeholder="e.g. Rajan Kumar" autocomplete="off"></div>
+        <div class="frow">
+          <div class="fg"><label class="fl">Vehicle Number</label><input class="fi" id="d-veh" placeholder="TN 01 AB 1234"></div>
+          <div class="fg"><label class="fl">Route</label><input class="fi" id="d-route" placeholder="Gate → Metro"></div>
+        </div>
+        <button class="gen-btn" onclick="generateQR()">⚡ Generate QR Code</button>
+
+        <div class="qr-prev" id="qr-prev">
+          <div class="qr-prev-lbl">Preview — QR Code</div>
+          <div class="qr-wrap"><div id="qr-img"></div></div>
+          <div class="qr-code-txt" id="qr-code-txt"></div>
+          <div class="qr-drv-txt"  id="qr-drv-txt"></div>
+          <div class="qr-btns">
+            <button class="qb green" id="save-btn" onclick="saveDriver()">💾 Save to Nhost</button>
+            <button class="qb" onclick="printPreview()">🖨 Print</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Drivers List -->
+    <div class="panel">
+      <div class="panel-hdr">
+        <div>
+          <div class="ph-title">🚗 Registered Drivers</div>
+          <div class="ph-sub">Synced from Nhost in real-time</div>
+        </div>
+        <button onclick="loadDrivers()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;" title="Refresh">↺</button>
+      </div>
+      <div id="drv-list">
+        <div class="empty"><div class="empty-ico">🚗</div><div class="empty-txt">Connect to Nhost to see drivers</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Print Modal -->
+<div id="print-modal">
+  <div class="modal">
+    <div class="m-title">🖨 Print QR Code</div>
+    <div class="m-sub">Stick this inside the auto for students to scan</div>
+    <div class="printable" id="printable-area">
+      <div class="pr-top">🚌 CampusRide — Scan to Activate Ticket</div>
+      <div id="m-qr-img" style="display:inline-block;"></div>
+      <div class="pr-name" id="m-drv-name"></div>
+      <div class="pr-veh"  id="m-drv-veh"></div>
+      <div class="pr-code" id="m-drv-code"></div>
+      <hr class="pr-line">
+      <div class="pr-instr">After paying ₹10 on CampusRide app,<br>scan this QR code to activate your ticket.</div>
+    </div>
+    <div class="m-btns">
+      <button class="m-btn y" onclick="doPrint()">🖨 Print / Save as PDF</button>
+      <button class="m-btn x" onclick="closeModal()">✕ Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════
+   NHOST CONFIG
+═══════════════════════════════════════ */
+const CFG_KEY = 'campusride_nhcfg';
+let CFG = null;
+let PREVIEW = null;
+
+function gqlUrl() {
+  return `https://hasura.${CFG.subdomain}.${CFG.region}.nhost.run/v1/graphql`;
+}
+
+async function gql(query, variables = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (CFG?.secret) headers['x-hasura-admin-secret'] = CFG.secret;
+  const res = await fetch(gqlUrl(), {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ query, variables })
+  });
+  const json = await res.json();
+  if (json.errors) throw new Error(json.errors[0].message);
+  return json.data;
+}
+
+/* ── SETUP ── */
+function openSetup() {
+  document.getElementById('setup-overlay').classList.remove('hidden');
+  if (CFG) {
+    document.getElementById('cfg-sub').value    = CFG.subdomain || '';
+    document.getElementById('cfg-region').value = CFG.region || 'ap-south-1';
+    document.getElementById('cfg-secret').value = CFG.secret || '';
+  }
+}
+
+async function connectNhost() {
+  const sub    = document.getElementById('cfg-sub').value.trim();
+  const region = document.getElementById('cfg-region').value.trim() || 'ap-south-1';
+  const secret = document.getElementById('cfg-secret').value.trim();
+  if (!sub) { toast('Enter your Nhost subdomain', true); return; }
+
+  CFG = { subdomain: sub, region, secret };
+
+  // Test connection
+  const btn = document.querySelector('.setup-btn');
+  btn.innerHTML = '<span class="spin"></span> Connecting…'; btn.disabled = true;
+  try {
+    await gql(`query { drivers(limit:1) { id } }`);
+    localStorage.setItem(CFG_KEY, JSON.stringify(CFG));
+    document.getElementById('setup-overlay').classList.add('hidden');
+    setConnected(true);
+    loadDrivers();
+    toast('✅ Connected to Nhost!');
+  } catch(e) {
+    toast('Connection failed: ' + e.message + ' — Check subdomain/region and Hasura permissions', true);
+  } finally {
+    btn.innerHTML = '⚡ Connect to Nhost'; btn.disabled = false;
+  }
+}
+
+function setConnected(ok) {
+  document.getElementById('nhost-dot').className = 'nhost-dot' + (ok ? ' connected' : '');
+  document.getElementById('nhost-status-txt').textContent = ok
+    ? `${CFG.subdomain}.${CFG.region}` : 'Not connected';
+  document.getElementById('nhost-status-txt').style.color = ok ? 'var(--green)' : 'var(--muted)';
+  document.getElementById('st-sync').textContent = ok ? fmtTime(new Date()) : '—';
+}
+
+/* ═══════════════════════════════════════
+   DRIVERS
+═══════════════════════════════════════ */
+const Q_ALL = `query { drivers(order_by:{created_at:desc}) { id name vehicle_number route qr_code is_active created_at } }`;
+const M_INS = `mutation($name:String!,$veh:String,$route:String,$code:String!) {
+  insert_drivers_one(object:{name:$name,vehicle_number:$veh,route:$route,qr_code:$code,is_active:true}){ id }
+}`;
+const M_TOG = `mutation($id:uuid!,$v:Boolean!) { update_drivers_by_pk(pk_columns:{id:$id},_set:{is_active:$v}){ id } }`;
+const M_DEL = `mutation($id:uuid!) { delete_drivers_by_pk(id:$id){ id } }`;
+
+async function loadDrivers() {
+  if (!CFG) return;
+  try {
+    const data = await gql(Q_ALL);
+    renderDrivers(data.drivers || []);
+    setConnected(true);
+  } catch(e) {
+    document.getElementById('drv-list').innerHTML = errState('Failed to load: ' + e.message);
+    setConnected(false);
+  }
+}
+
+function renderDrivers(list) {
+  const active = list.filter(d => d.is_active).length;
+  document.getElementById('st-total').textContent  = list.length;
+  document.getElementById('st-active').textContent = active;
+  document.getElementById('st-off').textContent    = list.length - active;
+
+  const el = document.getElementById('drv-list');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-ico">🚗</div><div class="empty-txt">No drivers yet.<br>Add one on the left to get started.</div></div>';
+    return;
+  }
+  el.innerHTML = list.map(d => `
+    <div class="drv-row">
+      <div class="drv-av">🚗</div>
+      <div class="drv-info">
+        <div class="drv-name">${esc(d.name)}</div>
+        <div class="drv-code">${esc(d.qr_code)}</div>
+        <div class="drv-meta">${esc(d.vehicle_number||'')}${d.route?' · '+esc(d.route):''}</div>
+      </div>
+      <div class="pill ${d.is_active?'on':'off'}">
+        <span class="pdot ${d.is_active?'g':'x'}"></span>
+        ${d.is_active ? 'Active' : 'Inactive'}
+      </div>
+      <div class="acts">
+        <button class="ib" title="Print QR" onclick="openPrint('${esc(d.id)}','${esc(d.name)}','${esc(d.qr_code)}','${esc(d.vehicle_number||'')}','${esc(d.route||'')}')">🖨</button>
+        <button class="ib" title="${d.is_active?'Deactivate':'Activate'}" onclick="toggleDrv('${d.id}',${!d.is_active})">${d.is_active?'⏸':'▶'}</button>
+        <button class="ib del" title="Delete" onclick="deleteDrv('${d.id}')">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+/* ── GENERATE ── */
+function generateQR() {
+  const name  = document.getElementById('d-name').value.trim();
+  const veh   = document.getElementById('d-veh').value.trim();
+  const route = document.getElementById('d-route').value.trim();
+  if (!name) { shake('d-name'); toast('Enter driver name', true); return; }
+  const code = 'CR-' + name.toUpperCase().replace(/\s+/g,'').substring(0,6) + '-' + rnd();
+  PREVIEW = { name, veh, route, code };
+  document.getElementById('qr-code-txt').textContent = code;
+  document.getElementById('qr-drv-txt').textContent  = name + (veh ? ' · ' + veh : '');
+  document.getElementById('qr-prev').classList.add('show');
+  const img = document.getElementById('qr-img'); img.innerHTML = '';
+  new QRCode(img, { text:code, width:150, height:150, colorDark:'#0b0f1a', colorLight:'#fff', correctLevel:QRCode.CorrectLevel.H });
+  toast('QR generated for ' + name);
+}
+
+/* ── SAVE ── */
+async function saveDriver() {
+  if (!PREVIEW) return;
+  if (!CFG) { toast('Connect to Nhost first', true); return; }
+  const btn = document.getElementById('save-btn');
+  btn.innerHTML = '<span class="spin"></span> Saving…'; btn.disabled = true;
+  try {
+    await gql(M_INS, { name:PREVIEW.name, veh:PREVIEW.veh, route:PREVIEW.route, code:PREVIEW.code });
+    toast('✅ ' + PREVIEW.name + ' saved to Nhost!');
+    ['d-name','d-veh','d-route'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('qr-prev').classList.remove('show');
+    PREVIEW = null;
+    loadDrivers();
+  } catch(e) {
+    toast('Save failed: ' + e.message, true);
+  } finally {
+    btn.innerHTML = '💾 Save to Nhost'; btn.disabled = false;
+  }
+}
+
+/* ── TOGGLE / DELETE ── */
+async function toggleDrv(id, val) {
+  try { await gql(M_TOG, {id, v:val}); toast(val ? '✅ Driver activated' : '⏸ Driver deactivated'); loadDrivers(); }
+  catch(e) { toast(e.message, true); }
+}
+async function deleteDrv(id) {
+  if (!confirm('Delete this driver and their QR permanently from Nhost?')) return;
+  try { await gql(M_DEL, {id}); toast('🗑 Driver deleted'); loadDrivers(); }
+  catch(e) { toast(e.message, true); }
+}
+
+/* ═══════════════════════════════════════
+   PRINT
+═══════════════════════════════════════ */
+function openPrint(id, name, code, veh, route) {
+  document.getElementById('m-drv-name').textContent = name;
+  document.getElementById('m-drv-veh').textContent  = veh || '';
+  document.getElementById('m-drv-code').textContent = code;
+  const img = document.getElementById('m-qr-img'); img.innerHTML = '';
+  new QRCode(img, { text:code, width:200, height:200, colorDark:'#0b0f1a', colorLight:'#fff', correctLevel:QRCode.CorrectLevel.H });
+  document.getElementById('print-modal').classList.add('open');
+}
+function printPreview() {
+  if (PREVIEW) openPrint(null, PREVIEW.name, PREVIEW.code, PREVIEW.veh, PREVIEW.route);
+}
+function closeModal() { document.getElementById('print-modal').classList.remove('open'); }
+function doPrint() {
+  const canvas = document.getElementById('printable-area').querySelector('canvas');
+  const name = document.getElementById('m-drv-name').textContent;
+  const veh  = document.getElementById('m-drv-veh').textContent;
+  const code = document.getElementById('m-drv-code').textContent;
+  const win = window.open('', '_blank');
+  win.document.write(`<!DOCTYPE html><html><head><title>CampusRide QR — ${esc(name)}</title>
+  <style>*{margin:0;padding:0;box-sizing:border-box}body{display:flex;align-items:center;justify-content:center;min-height:100vh;background:#f0f0f0;font-family:Arial,sans-serif}
+  .c{background:#fff;border-radius:16px;padding:32px 28px;max-width:300px;width:100%;text-align:center;box-shadow:0 4px 24px rgba(0,0,0,.12)}
+  .logo{font-size:28px;margin-bottom:6px}.t{font-weight:800;font-size:11px;color:#0b0f1a;letter-spacing:.06em;text-transform:uppercase;margin-bottom:16px}
+  img{max-width:190px;display:block;margin:0 auto}.n{font-size:18px;font-weight:800;color:#0b0f1a;margin-top:12px}
+  .v{font-size:12px;color:#444;margin-top:3px}.x{font-family:monospace;font-size:10px;color:#999;margin-top:2px}
+  hr{border:none;border-top:1px dashed #ddd;margin:12px 0}.i{font-size:10px;color:#555;line-height:1.7}</style>
+  </head><body><div class="c">
+  <div class="logo">🚌</div>
+  <div class="t">CampusRide — Scan to Activate Ticket</div>
+  ${canvas?`<img src="${canvas.toDataURL()}">`:''}
+  <div class="n">${esc(name)}</div>
+  ${veh?`<div class="v">${esc(veh)}</div>`:''}
+  <div class="x">${esc(code)}</div>
+  <hr>
+  <div class="i">Students: After paying ₹10 on the CampusRide app,<br>scan this QR code to activate your ticket.</div>
+  </div></body></html>`);
+  win.document.close(); setTimeout(() => win.print(), 600);
+}
+
+/* ═══════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════ */
+function rnd() { return Math.random().toString(36).substring(2,6).toUpperCase(); }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtTime(d) { return d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}); }
+function shake(id) { const el=document.getElementById(id); el.style.borderColor='var(--red)'; el.focus(); setTimeout(()=>el.style.borderColor='',1500); }
+function errState(msg) { return `<div class="empty"><div class="empty-ico">⚠️</div><div class="empty-txt">${msg}</div></div>`; }
+function toast(msg, isErr) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast' + (isErr?' err':'');
+  t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+/* ═══════════════════════════════════════
+   INIT — auto-load if config exists
+═══════════════════════════════════════ */
+(function init() {
+  const saved = localStorage.getItem(CFG_KEY);
+  if (saved) {
+    try {
+      CFG = JSON.parse(saved);
+      document.getElementById('setup-overlay').classList.add('hidden');
+      setConnected(false);
+      loadDrivers();
+    } catch(e) {}
+  }
+})();
+
+// Auto-refresh every 30s
+setInterval(() => { if (CFG) loadDrivers(); }, 30000);
+</script>
+</body>
+</html>
